@@ -419,6 +419,14 @@ ParseResult Command::parse_args(const std::vector<std::string>& argv) const {
         ++i;
     }
 
+    if (!disable_help_flag_ && (matches.get_flag("help") || matches.get_flag("h"))) {
+        return ParseResult("DisplayHelp");
+    }
+
+    if (!disable_version_flag_ && (matches.get_flag("version") || matches.get_flag("V"))) {
+        return ParseResult("DisplayVersion");
+    }
+
     size_t pos_idx = 1;
     for (const auto& arg : args_) {
         if (arg.is_positional()) {
@@ -444,14 +452,6 @@ ParseResult Command::parse_args(const std::vector<std::string>& argv) const {
     insert_default_values(matches);
 
     insert_env_values(matches);
-
-    if (!disable_help_flag_ && (matches.get_flag("help") || matches.get_flag("h"))) {
-        return ParseResult("DisplayHelp");
-    }
-
-    if (!disable_version_flag_ && (matches.get_flag("version") || matches.get_flag("V"))) {
-        return ParseResult("DisplayVersion");
-    }
 
     for (const auto& arg : args_) {
         if (arg.required() && !matches.contains_id(arg.id())) {
