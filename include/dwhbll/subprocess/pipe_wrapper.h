@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <expected>
 #include <optional>
 #include <span>
@@ -55,3 +57,5 @@ namespace dwhbll::subprocess {
         [[nodiscard]] size_t ll_write(const std::span<char>& data) const;
     };
 }
+
+#endif // _WIN32

@@ -4,6 +4,12 @@
 #include <dwhbll/hash/xxh/xxhelpers.h>
 #include <dwhbll/sanify/types.h>
 
+#ifdef _WIN32
+namespace dwhbll::hash::xxh {
+    using __u128 = unsigned __int128;
+}
+#endif
+
 namespace dwhbll::hash::xxh::detail3::common {
     constexpr sanify::u64 avalanche(sanify::u64 x) {
         x = x ^ (x >> 37);

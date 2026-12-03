@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <iostream>
+#include <sstream>
 #include <version>
 
 #include <cxxabi.h>
@@ -43,10 +44,13 @@ namespace dwhbll::exceptions {
     }();
 
     void rt_exception_base::populate_trace() {
+#ifdef __cpp_lib_stacktrace
         trace = std::stacktrace::current();
+#endif
     }
 
     std::string rt_exception_base::get_prettyprint_trace() const {
+#ifdef __cpp_lib_stacktrace
         std::stringstream stream;
         stream << "Traceback (most recent call first):" << "\n";
 
@@ -64,7 +68,7 @@ namespace dwhbll::exceptions {
 #endif
                 sourcePosition = std::format(
                         "{} at {}:{}",
-                        function.data(), filename.c_str(), entry.source_line());
+                        function.data(), filename.string(), entry.source_line());
             } else if (!function.empty()) {
                 sourcePosition = function;
             } else if (!entry.description().empty()) {
@@ -80,6 +84,9 @@ namespace dwhbll::exceptions {
         }
 
         return stream.str();
+#else
+        return "Traceback unavailable.\n";
+#endif
     }
 
     void rt_exception_base::trace_to_stderr() const {

@@ -1,8 +1,9 @@
 #pragma once
 
 #include <cstdint>
-#include <cstring>
 #include <span>
+
+#include <dwhbll/cryptography/detail/secure_zero.h>
 
 namespace dwhbll::cryptography {
     template <typename HASH>
@@ -15,7 +16,7 @@ namespace dwhbll::cryptography {
 
     public:
         ~hmac() {
-            explicit_bzero(okeydata.data(), BLEN);
+            detail::secure_zero(okeydata.data(), BLEN);
         }
 
         void init(const std::span<const std::uint8_t>& key) {
@@ -44,7 +45,7 @@ namespace dwhbll::cryptography {
             for (auto& elem : okeydata)
                 elem ^= 0x5C;
 
-            explicit_bzero(ikeydata.data(), BLEN);
+            detail::secure_zero(ikeydata.data(), BLEN);
         }
 
         void update(const std::span<const std::uint8_t> &in) {
@@ -61,12 +62,12 @@ namespace dwhbll::cryptography {
             out.update(hash);
             out.finalize(output);
 
-            explicit_bzero(hash.data(), HLEN);
+            detail::secure_zero(hash.data(), HLEN);
         }
 
         void reset() {
             h.reset();
-            explicit_bzero(okeydata.data(), BLEN);
+            detail::secure_zero(okeydata.data(), BLEN);
         }
     };
 }

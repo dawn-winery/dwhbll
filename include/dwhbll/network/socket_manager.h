@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <span>
 #include <vector>
 
@@ -150,3 +152,5 @@ namespace dwhbll::network {
         void offer(Socket* s);
     };
 }
+
+#endif // _WIN32

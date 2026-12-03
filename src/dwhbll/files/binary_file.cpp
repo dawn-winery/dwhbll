@@ -3,10 +3,18 @@
 #include <dwhbll/debug/debug.h>
 #include <dwhbll/console/logging.h>
 
+#ifdef _WIN32
+#include <cerrno>
+#include <utility>
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#endif
 
 namespace dwhbll::files {
     stl_ext::errno_result<stl_ext::UNIT> binary_file::load(const std::filesystem::path &path) {
@@ -19,6 +27,40 @@ namespace dwhbll::files {
             unload();
         }
 
+#ifdef _WIN32
+        HANDLE fd = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (fd == INVALID_HANDLE_VALUE)
+            return stl_ext::Err(EIO);
+
+        LARGE_INTEGER size;
+        if (!GetFileSizeEx(fd, &size)) {
+            CloseHandle(fd);
+            return stl_ext::Err(EIO);
+        }
+        if (!std::in_range<std::size_t>(size.QuadPart)) {
+            CloseHandle(fd);
+            return stl_ext::Err(EOVERFLOW);
+        }
+        if (size.QuadPart == 0) {
+            CloseHandle(fd);
+            return stl_ext::Ok();
+        }
+
+        HANDLE mapping = CreateFileMappingW(fd, nullptr, PAGE_READONLY, 0, 0, nullptr);
+        CloseHandle(fd);
+        if (!mapping)
+            return stl_ext::Err(EIO);
+
+        const auto length = static_cast<std::size_t>(size.QuadPart);
+        void* view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, length);
+        CloseHandle(mapping);
+        if (!view)
+            return stl_ext::Err(EIO);
+
+        file = static_cast<std::uint8_t*>(view);
+        len = length;
+#else
 #if __cpp_lib_format_path >= 202506L
         auto fname = path.display_string();
 #else
@@ -50,6 +92,7 @@ namespace dwhbll::files {
             return stl_ext::Err(errno);
 
         file = static_cast<std::uint8_t*>(mapping);
+#endif
 
         return stl_ext::Ok();
     }
@@ -58,7 +101,11 @@ namespace dwhbll::files {
         if (!file)
             return;
 
+#ifdef _WIN32
+        UnmapViewOfFile(file);
+#else
         munmap(file, len);
+#endif
 
         file = nullptr;
         len = 0;
@@ -88,6 +135,7 @@ namespace dwhbll::files {
     binary_file & binary_file::operator=(binary_file &&other) noexcept {
         if (this == &other)
             return *this;
+        unload();
         file = other.file;
         len = other.len;
         other.file = nullptr;

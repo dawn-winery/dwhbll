@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <dwhbll/files/parse_utils.h>
 #include <dwhbll/memory/pool.h>
 #include <dwhbll/network/socket_manager.h>
@@ -53,3 +55,5 @@ namespace dwhbll::network {
         memory::Pool<Socket>::ObjectWrapper& socket_ref();
     };
 }
+
+#endif // _WIN32

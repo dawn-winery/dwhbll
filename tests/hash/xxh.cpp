@@ -1,11 +1,16 @@
 #include <dwhbll/testing/testing.h>
 #include <dwhbll/testing/config.h>
 
+#ifdef _WIN32
+#include <dwhbll/files/binary_file.h>
+#else
 #include <filesystem>
 
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <dwhbll/sanify/deferred.h>
+#endif
 
 #include <dwhbll/console/logging.h>
 #include <dwhbll/debug/debug.h>
@@ -13,7 +18,6 @@
 #include <dwhbll/hash/xxh/xxh3_64.h>
 #include <dwhbll/hash/xxh/xxh3_128.h>
 #include <dwhbll/hash/xxh/xxh64.h>
-#include <dwhbll/sanify/deferred.h>
 
 using namespace dwhbll::test;
 
@@ -132,6 +136,11 @@ namespace xxh {
 
     [[=test]]
     void xxh_smoke() {
+#ifdef _WIN32
+        dwhbll::files::binary_file src_file(config::XXH_TEST_FILE);
+        auto* bytes = src_file.get_file().data();
+        REQUIRE(bytes != nullptr);
+#else
         std::filesystem::path src_file(config::XXH_TEST_FILE);
         auto src_file_len = std::filesystem::file_size(src_file);
         int fd = open(src_file.c_str(), O_RDONLY);
@@ -139,12 +148,15 @@ namespace xxh {
         REQUIRE(fd != -1);
 
         auto bytes = (std::uint8_t*)mmap(nullptr, src_file_len, PROT_READ, MAP_PRIVATE, fd, 0);
+#endif
         dwhbll::console::info("Original Bytes @ {:#x}", (std::size_t)bytes);
 
+#ifndef _WIN32
         dwhbll::sanify::deferred _([&]() -> void {
             munmap(bytes, src_file_len);
             close(fd);
         });
+#endif
 
         std::size_t pass = 0, total = 0;
 

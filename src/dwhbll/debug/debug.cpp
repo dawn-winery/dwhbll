@@ -3,6 +3,10 @@
 #include <vector>
 #include <fstream>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 
 namespace dwhbll::debug {
 
@@ -33,6 +37,9 @@ void cond_assert(bool condition) {
 }
 
 bool is_being_debugged() {
+#ifdef _WIN32
+    return IsDebuggerPresent() != 0;
+#else
     std::ifstream f("/proc/self/status");
     std::string line;
     while(std::getline(f, line)) {
@@ -43,6 +50,7 @@ bool is_being_debugged() {
     }
 
     return false;
+#endif
 }
 
 } // namespace dwhbll::debug

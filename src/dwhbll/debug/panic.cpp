@@ -31,6 +31,7 @@ namespace dwhbll::debug {
 
     std::cerr << "\n\e[1;91m============ [" << header_text << "] ============\n";
     std::cerr << msg << "\n\n";
+#ifdef __cpp_lib_stacktrace
     std::cerr << "Traceback (most recent call first):" << "\n";
 
     std::stacktrace trace = std::stacktrace::current();
@@ -48,7 +49,7 @@ namespace dwhbll::debug {
 #endif
             sourcePosition = std::format(
                     "{} at {}:{}",
-                    function.data(), filename.c_str(), entry.source_line());
+                    function.data(), filename.string(), entry.source_line());
         } else if (!function.empty()) {
             sourcePosition = function;
         } else if (!entry.description().empty()) {
@@ -63,6 +64,9 @@ namespace dwhbll::debug {
                 reinterpret_cast<std::uintptr_t>(entry.native_handle()), sourcePosition);
         std::cerr << (info);
     }
+#else
+    std::cerr << "Traceback unavailable.\n";
+#endif
 
 #ifdef NDEBUG
     std::cerr << "Context Stack unavailable in release mode.\n";

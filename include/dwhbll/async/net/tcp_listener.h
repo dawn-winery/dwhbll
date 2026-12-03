@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <dwhbll/async/net/socket.h>
 #include <dwhbll/concurrency/coroutine/task.h>
 #include <dwhbll/stl_ext/result.h>
@@ -40,3 +42,5 @@ namespace dwhbll::async::net {
         void set_reuseaddr() noexcept;
     };
 }
+
+#endif // _WIN32

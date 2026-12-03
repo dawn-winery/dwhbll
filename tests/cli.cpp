@@ -372,7 +372,11 @@ void conflicts_with_both_not_present()
 [[=test]]
 void environment_variable_support()
 {
+#ifdef _WIN32
+    _putenv_s("TEST_CLI_ENV_VAR", "env_value");
+#else
     setenv("TEST_CLI_ENV_VAR", "env_value", 1);
+#endif
 
     Command cmd("test");
     cmd.disable_help_flag(true).disable_version_flag(true);
@@ -383,7 +387,11 @@ void environment_variable_support()
     REQUIRE(result.success);
     REQUIRE_EQ(result.matches.get_one("from_env").unwrap(), "env_value");
 
+#ifdef _WIN32
+    _putenv_s("TEST_CLI_ENV_VAR", "");
+#else
     unsetenv("TEST_CLI_ENV_VAR");
+#endif
     Command cmd2("test17b");
     cmd2.disable_help_flag(true).disable_version_flag(true);
     cmd2.arg(Arg("from_env_default").long_opt("from-env-default").action(ArgAction::Set)
@@ -394,7 +402,11 @@ void environment_variable_support()
     REQUIRE(result2.success);
     REQUIRE_EQ(result2.matches.get_one("from_env_default").unwrap(), "default_value");
 
+#ifdef _WIN32
+    _putenv_s("TEST_CLI_ENV_VAR", "");
+#else
     unsetenv("TEST_CLI_ENV_VAR");
+#endif
 }
 
 [[=test]]

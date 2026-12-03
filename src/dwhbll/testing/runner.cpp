@@ -2,7 +2,15 @@
 #include <dwhbll/testing/harness.h>
 
 #include <fcntl.h>
+
+#ifdef _WIN32
+#include <io.h>
+#include <sys/stat.h>
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 
 #include <cstdio>
 #include <filesystem>
@@ -106,6 +114,30 @@ std::vector<suite_result> runner::run_suites(const options& options) const {
 }
 
 int runner::run(const options& options) const {
+    FILE* console_out = stdout;
+#ifdef _WIN32
+    std::filesystem::path log_path = "dwhbll_test.log";
+    wchar_t exe_path[32768];
+    const auto length = GetModuleFileNameW(nullptr, exe_path, std::size(exe_path));
+    if (length > 0 && length < std::size(exe_path))
+        log_path = std::filesystem::path(std::wstring_view(exe_path, length)).parent_path() / log_path;
+
+    const int log_fd = _wopen(log_path.c_str(), _O_WRONLY | _O_CREAT | _O_TRUNC, _S_IREAD | _S_IWRITE);
+    if (log_fd != -1) {
+        const int stdout_fd = _fileno(stdout);
+        const int orig_stdout = _dup(stdout_fd);
+        if (orig_stdout != -1) {
+            if (FILE* original_console = _fdopen(orig_stdout, "w")) {
+                console_out = original_console;
+                _dup2(log_fd, stdout_fd);
+                _dup2(log_fd, _fileno(stderr));
+            } else {
+                _close(orig_stdout);
+            }
+        }
+        _close(log_fd);
+    }
+#else
     std::string log_path = "dwhbll_test.log";
     if (std::filesystem::exists("/proc/self/exe"))
 #if __cpp_lib_format_path >= 202506L
@@ -114,7 +146,6 @@ int runner::run(const options& options) const {
         log_path = (std::filesystem::read_symlink("/proc/self/exe").parent_path() / "dwhbll_test.log").string();
 #endif
 
-    FILE* console_out = stdout;
     int log_fd = ::open(log_path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (log_fd != -1) {
         int orig_stdout = ::dup(STDOUT_FILENO);
@@ -125,6 +156,7 @@ int runner::run(const options& options) const {
         ::dup2(log_fd, STDERR_FILENO);
         ::close(log_fd);
     }
+#endif
 
     if (options.list_only) {
         auto all_tests = list_all_tests();

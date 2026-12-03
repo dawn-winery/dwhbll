@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <filesystem>
 #include <string>
 #include <dwhbll/collections/memory_buffer.h>
@@ -72,3 +74,5 @@ namespace dwhbll::concurrency::coroutine::wrappers {
         [[nodiscard]] bool is_open() const;
     };
 }
+
+#endif // _WIN32

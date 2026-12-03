@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <cerrno>
 #include <netinet/in.h>
 #include <sys/poll.h>
@@ -574,3 +576,5 @@ public:
   void stop();
 };
 } // namespace dwhbll::network::http_server
+
+#endif // _WIN32

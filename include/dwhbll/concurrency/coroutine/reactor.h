@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <chrono>
 #include <coroutine>
 #include <future>
@@ -176,3 +178,5 @@ namespace dwhbll::concurrency::coroutine {
         io_uring* get_uring_ptr();
     };
 }
+
+#endif // _WIN32

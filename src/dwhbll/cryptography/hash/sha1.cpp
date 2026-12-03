@@ -1,6 +1,7 @@
 #include <dwhbll/cryptography/hash/sha1.h>
 
 #include <cstring>
+#include <dwhbll/cryptography/detail/secure_zero.h>
 #include <dwhbll/debug/debug.h>
 
 namespace dwhbll::cryptography {
@@ -41,8 +42,8 @@ namespace dwhbll::cryptography {
         }
 
         // wipe the message schedule before returning
-        explicit_bzero(w, sizeof(w));
-        explicit_bzero(block, sizeof(block));
+        detail::secure_zero(w, sizeof(w));
+        detail::secure_zero(block, sizeof(block));
 
         h[0] += a;
         h[1] += b;
@@ -50,11 +51,11 @@ namespace dwhbll::cryptography {
         h[3] += d;
         h[4] += e;
 
-        explicit_bzero(&a, sizeof(a));
-        explicit_bzero(&b, sizeof(b));
-        explicit_bzero(&c, sizeof(c));
-        explicit_bzero(&d, sizeof(d));
-        explicit_bzero(&e, sizeof(e));
+        detail::secure_zero(&a, sizeof(a));
+        detail::secure_zero(&b, sizeof(b));
+        detail::secure_zero(&c, sizeof(c));
+        detail::secure_zero(&d, sizeof(d));
+        detail::secure_zero(&e, sizeof(e));
     }
 
     SHA1::SHA1() {
@@ -69,8 +70,8 @@ namespace dwhbll::cryptography {
     void SHA1::initialize() {
         message_length = 0;
         block_head = 0;
-        explicit_bzero(w, sizeof(w));
-        explicit_bzero(block, sizeof(block));
+        detail::secure_zero(w, sizeof(w));
+        detail::secure_zero(block, sizeof(block));
         h[0] = 0x67452301;
         h[1] = 0xEFCDAB89;
         h[2] = 0x98BADCFE;
@@ -108,7 +109,7 @@ namespace dwhbll::cryptography {
             digest_chunk(); // process another chunk
         }
 
-        explicit_bzero(block, 64); // explicitly zero the entire block
+        detail::secure_zero(block, 64); // explicitly zero the entire block
         if (length > 0) {
             std::memcpy(block, data, length);
             block_head = length;

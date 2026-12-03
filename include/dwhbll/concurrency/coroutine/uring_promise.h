@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <coroutine>
 #include <liburing/io_uring.h>
 
@@ -24,3 +26,5 @@ namespace dwhbll::concurrency::coroutine {
         [[nodiscard]] io_uring_cqe* await_resume() const;
     };
 }
+
+#endif // _WIN32

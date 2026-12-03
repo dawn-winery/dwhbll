@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <cstdint>
 #include <expected>
 #include <optional>
@@ -354,3 +356,5 @@ namespace dwhbll::network::dns {
 
     extern Resolver default_resolver;
 }
+
+#endif // _WIN32

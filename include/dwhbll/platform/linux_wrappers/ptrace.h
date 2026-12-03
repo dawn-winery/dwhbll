@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <span>
 #include <sched.h>
 #include <sys/ptrace.h>
@@ -147,3 +149,5 @@ namespace dwhbll::platform::linux_wrappers {
         void setSuspendSeccomp();
     };
 }
+
+#endif // _WIN32

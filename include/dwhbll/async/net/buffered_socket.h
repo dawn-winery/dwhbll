@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <dwhbll/async/net/decorated_socket.h>
 #include <dwhbll/async/net/socket.h>
 
@@ -32,3 +34,5 @@ namespace dwhbll::async::net {
         concurrency::coroutine::task<stl_ext::Result<stl_ext::UNIT, int>> flush() override;
     };
 }
+
+#endif // _WIN32

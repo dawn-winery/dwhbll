@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <sys/socket.h>
 #include <sys/types.h>
 
@@ -29,3 +31,5 @@ namespace dwhbll::concurrency::coroutine::wrappers::calls {
 
     task<stl_ext::Result<int, int>> accept(int fd, sockaddr* addr, socklen_t* addrlen, int flags);
 }
+
+#endif // _WIN32

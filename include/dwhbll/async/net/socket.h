@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <memory>
 #include <dwhbll/async/net/isocket.h>
 #include <dwhbll/concurrency/coroutine/task.h>
@@ -70,3 +72,5 @@ namespace dwhbll::async::net {
         [[nodiscard]] concurrency::coroutine::task<stl_ext::Result<stl_ext::UNIT, int>> flush() override;
     };
 }
+
+#endif // _WIN32

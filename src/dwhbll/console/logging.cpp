@@ -6,7 +6,13 @@
 #include <sstream>
 #include <unordered_map>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOGDI
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 
 #include <dwhbll/sanify/types.h>
 #include <dwhbll/stl_ext/option.h>
@@ -53,6 +59,20 @@ namespace dwhbll::console {
         bool check_stdout = force || detail::stdout_is_tty.is_none();
         bool check_stderr = force || detail::stderr_is_tty.is_none();
 
+#ifdef _WIN32
+        auto check = [](DWORD stream) {
+            HANDLE handle = GetStdHandle(stream);
+            DWORD mode;
+            return stl_ext::Some(GetConsoleMode(handle, &mode) &&
+                SetConsoleMode(handle, mode | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING));
+        };
+
+        if (check_stdout)
+            detail::stdout_is_tty = check(STD_OUTPUT_HANDLE);
+
+        if (check_stderr)
+            detail::stderr_is_tty = check(STD_ERROR_HANDLE);
+#else
         auto check = [](stl_ext::Option<bool> &res, int fd) {
             auto r = isatty(fd);
             if (r == 1)
@@ -73,6 +93,7 @@ namespace dwhbll::console {
 
         if (check_stderr)
             check(detail::stderr_is_tty, STDERR_FILENO);
+#endif
     }
 
     void setLevel(Level level) {

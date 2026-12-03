@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <coroutine>
 
 #include <dwhbll/concurrency/coroutine/cancellable_base.h>
@@ -16,3 +18,5 @@ namespace dwhbll::concurrency::coroutine {
 
     uring_sqe_awaitable wait_for_sqe() noexcept;
 }
+
+#endif // _WIN32

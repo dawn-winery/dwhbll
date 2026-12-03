@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <expected>
 #include <initializer_list>
 #include <optional>
@@ -102,3 +104,5 @@ namespace dwhbll::subprocess {
 
     process popen(const std::initializer_list<std::string> &args);
 }
+
+#endif // _WIN32

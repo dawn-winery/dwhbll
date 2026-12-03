@@ -1,7 +1,25 @@
 #include <dwhbll/testing/testing.h>
 #include <dwhbll/cli/command.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
+
+namespace {
+    bool stdout_supports_color() {
+#ifdef _WIN32
+        HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD mode;
+        return GetConsoleMode(handle, &mode) &&
+            SetConsoleMode(handle, mode | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+#else
+        return isatty(STDOUT_FILENO);
+#endif
+    }
+}
 
 int main(int argc, char** argv) {
     using namespace dwhbll::cli;
@@ -43,7 +61,7 @@ int main(int argc, char** argv) {
     auto matches = cmd.get_matches(argc, argv);
 
     dwhbll::test::options opts;
-    opts.color = isatty(STDOUT_FILENO);
+    opts.color = stdout_supports_color();
     opts.list_only = matches.get_flag("list");
     opts.fail_fast = matches.get_flag("fail-fast");
 
@@ -57,7 +75,7 @@ int main(int argc, char** argv) {
         else if (val == "always" || val == "true")
             opts.color = true;
         else if (val == "auto")
-            opts.color = isatty(STDOUT_FILENO);
+            opts.color = stdout_supports_color();
     }
 
     opts.patterns = matches.get_many("filter");

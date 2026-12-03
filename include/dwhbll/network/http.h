@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <dwhbll/network/buffered_socket.h>
 #include <dwhbll/network/socket_manager.h>
 #include <dwhbll/network/http/methods.h>
@@ -72,3 +74,5 @@ namespace dwhbll::network {
         void parse_body(http_response& resp);
     };
 }
+
+#endif // _WIN32

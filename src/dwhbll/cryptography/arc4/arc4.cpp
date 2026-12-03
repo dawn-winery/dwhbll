@@ -1,6 +1,6 @@
 #include <dwhbll/cryptography/arc4/arc4.h>
+#include <dwhbll/cryptography/detail/secure_zero.h>
 
-#include <cstring>
 #include <stdexcept>
 
 namespace dwhbll::cryptography::arc4 {
@@ -30,9 +30,9 @@ namespace dwhbll::cryptography::arc4 {
     }
 
     arc4::~arc4() {
-        explicit_bzero(S, 256);
-        explicit_bzero(&keygen_i, 1);
-        explicit_bzero(&keygen_j, 1);
+        detail::secure_zero(S, 256);
+        detail::secure_zero(&keygen_i, 1);
+        detail::secure_zero(&keygen_j, 1);
     }
 
     std::vector<std::uint8_t> arc4::crypt(const std::vector<std::uint8_t> &data) {

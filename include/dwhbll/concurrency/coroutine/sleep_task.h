@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <chrono>
 #include <coroutine>
 
@@ -26,3 +28,5 @@ namespace dwhbll::concurrency::coroutine {
         return sleep_task{std::chrono::steady_clock::now() + d};
     }
 }
+
+#endif // _WIN32

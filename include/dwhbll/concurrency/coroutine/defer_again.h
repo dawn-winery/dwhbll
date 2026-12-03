@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <coroutine>
 #include <dwhbll/concurrency/coroutine/cancellable_base.h>
 
@@ -22,3 +24,5 @@ namespace dwhbll::concurrency::coroutine {
         defer_again_t defer();
     }
 }
+
+#endif // _WIN32

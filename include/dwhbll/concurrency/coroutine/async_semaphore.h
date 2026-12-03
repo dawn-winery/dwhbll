@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <coroutine>
 #include <dwhbll/collections/ring.h>
 #include <dwhbll/concurrency/coroutine/cancellable_base.h>
@@ -56,3 +58,5 @@ namespace dwhbll::concurrency::coroutine {
         void release();
     };
 }
+
+#endif // _WIN32

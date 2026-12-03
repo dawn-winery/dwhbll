@@ -1,11 +1,14 @@
 #pragma once
 
+#include <format>
 #include <stacktrace>
 #include <stdexcept>
 
 namespace dwhbll::exceptions {
     class rt_exception_base : public std::runtime_error {
+#ifdef __cpp_lib_stacktrace
         std::stacktrace trace;
+#endif
 
         void populate_trace();
 
@@ -15,7 +18,9 @@ namespace dwhbll::exceptions {
         }
 
         rt_exception_base(const rt_exception_base &other) : std::runtime_error(other) {
+#ifdef __cpp_lib_stacktrace
             trace = other.trace;
+#endif
         }
 
         rt_exception_base(const std::string& what_arg) : std::runtime_error(what_arg) {

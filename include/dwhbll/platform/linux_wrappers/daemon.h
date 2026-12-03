@@ -1,5 +1,7 @@
 #pragma once
 
+#ifndef _WIN32
+
 #include <filesystem>
 
 namespace dwhbll::platform::linux_wrappers {
@@ -24,3 +26,5 @@ namespace dwhbll::platform::linux_wrappers {
      */
     void daemonize();
 }
+
+#endif // _WIN32
