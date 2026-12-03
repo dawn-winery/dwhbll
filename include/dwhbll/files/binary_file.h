@@ -18,6 +18,8 @@ namespace dwhbll::files {
 
         explicit binary_file(const std::filesystem::path &path);
 
+        [[nodiscard]] static stl_ext::errno_result<binary_file> open(const std::filesystem::path &path);
+
         ~binary_file();
 
         binary_file(const binary_file &other) = delete;

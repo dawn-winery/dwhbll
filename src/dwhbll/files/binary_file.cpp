@@ -3,10 +3,10 @@
 #include <dwhbll/debug/debug.h>
 #include <dwhbll/console/logging.h>
 
-#ifdef _WIN32
 #include <cerrno>
 #include <utility>
 
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #else
@@ -30,8 +30,11 @@ namespace dwhbll::files {
 #ifdef _WIN32
         HANDLE fd = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (fd == INVALID_HANDLE_VALUE)
-            return stl_ext::Err(EIO);
+        if (fd == INVALID_HANDLE_VALUE) {
+            const auto error = GetLastError();
+            return stl_ext::Err(error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND
+                                    ? ENOENT : EIO);
+        }
 
         LARGE_INTEGER size;
         if (!GetFileSizeEx(fd, &size)) {
@@ -66,7 +69,7 @@ namespace dwhbll::files {
 #else
         auto fname = path.string();
 #endif
-        int fd = open(fname.c_str(), O_RDONLY);
+        int fd = ::open(fname.c_str(), O_RDONLY);
 
         if (fd == -1)
             return stl_ext::Err(errno);
@@ -120,6 +123,14 @@ namespace dwhbll::files {
 #else
             console::warn("Failed to load file {}", path.string());
 #endif
+    }
+
+    stl_ext::errno_result<binary_file> binary_file::open(const std::filesystem::path &path) {
+        binary_file result;
+        auto loaded = result.load(path);
+        if (loaded.is_err())
+            return stl_ext::Err(loaded.unwrap_err());
+        return stl_ext::Ok(std::move(result));
     }
 
     binary_file::~binary_file() {
